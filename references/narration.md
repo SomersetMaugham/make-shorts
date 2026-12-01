@@ -419,6 +419,10 @@ review); pauses and gaps could not fix it (sd 0.41 → 0.38). Recording part 4's
 
 - `"tts": { …, "paragraphs": 5 }`: up to 5 consecutive cues per request (never over 4,500 bytes). Or name the groups:
   `"paragraphs": [["a01","a02","b01"], …]` (every cue once, in order) — e.g. to keep a section's lines together.
+- With `"paragraphs": N` the last cue is never recorded alone: when one cue is left over, the last two paragraphs are
+  split evenly (16 cues: 5,5,3,3, not 5,5,5,1). A lone closing "감사합니다." read with no sentence before it came out
+  rushed (2026-12-01 brief: 0.70 s of speech vs 0.80 s in a paragraph). This changes the paragraph takes of a short
+  recorded with 5,5,5,1 before 2026-12-01: pin its old groups as a list before re-running tts.mjs on it.
 - tts.mjs joins the group's `say` with a space, records it once, and cuts it into one take per cue at **split times**:
   `"splits": { "<paragraph take id>": [t1, t2, …] }` at the top of script.json — seconds in the paragraph take where
   each cue after the first starts. Without them it **proposes** splits (middle of the longest pause near where the

@@ -461,6 +461,14 @@ function paragraphGroups() {
     cur.push(c);
   }
   if (cur.length) out.push(cur);
+  // local: never leave the last cue alone in a paragraph. A lone short line ("감사합니다.") read with no sentence
+  // before it comes out rushed (2026-12-01 brief: 0.70 s vs ~0.80 s in a paragraph). 5,5,5,1 → 5,5,3,3.
+  const bytesOf = (g) => Buffer.byteLength(g.map((x) => x.say).join(' '));
+  if (out.length >= 2 && out[out.length - 1].length === 1 && out[out.length - 2].length >= 2) {
+    const merged = [...out[out.length - 2], ...out[out.length - 1]], k = Math.ceil(merged.length / 2);
+    const a = merged.slice(0, k), b = merged.slice(k);
+    if (bytesOf(b) <= PARA_BYTES) out.splice(out.length - 2, 2, a, b);
+  }
   for (const g of out) if (Buffer.byteLength(g.map((x) => x.say).join(' ')) > PARA_BYTES) die(`paragraph ${g[0].id}…: over ${PARA_BYTES} bytes — make it smaller`);
   return out;
 }

@@ -173,6 +173,13 @@ def _paragraph_groups(script: dict[str, Any]) -> list[list[dict[str, Any]]]:
         cur.append(c)
     if cur:
         groups.append(cur)
+    # Mirror tts.mjs: never leave the last cue alone in a paragraph (5,5,5,1 -> 5,5,3,3).
+    if len(groups) >= 2 and len(groups[-1]) == 1 and len(groups[-2]) >= 2:
+        merged = groups[-2] + groups[-1]
+        k = (len(merged) + 1) // 2
+        tail = merged[k:]
+        if len(' '.join(x['say'] for x in tail).encode('utf-8')) <= PARA_MAX_BYTES:
+            groups[-2:] = [merged[:k], tail]
     return groups
 
 

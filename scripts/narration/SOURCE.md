@@ -48,3 +48,6 @@ Messages in these scripts still name script-to-motion's files (`check.mjs`, `ref
   `.tts-cache/<take>.pcm`, so cut / at / wave / sync / checks are unchanged. `--only` re-takes the whole paragraph; the
   paragraph take it replaces moves to `.tts-cache/replaced/`. Without `"paragraphs"` the script behaves exactly as before
   (PN part 4 rebuilt byte-identical). Why: references/narration.md, Google §6.
+- `tts.mjs` (2026-12-01): with `"paragraphs": N` the last cue is never left alone in a paragraph: when the count
+  leaves one cue over, the last two paragraphs are split evenly (5,5,5,1 → 5,5,3,3). `qa_loop.py`
+  `_paragraph_groups()` mirrors it. Named groups (a list) are taken as written.
