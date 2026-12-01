@@ -25,6 +25,7 @@ The kit: `scripts/brief_kit.py` (`section`, `brief_cover`, `brief_page`, `brief_
 | upper card `#brVis` | 332+, x 60–1020 | crisp framed figure (`radius 6`, `1.5 px solid #161618`, `#FCFBF8` sheet; `vis_dark=True`: `#14171D`). Height by `layout`: `default` 548 px, `visual_tall` 656 px, `cards_tall` 416 px |
 | source strip `#brSrc` | 16 px below `#brVis` | archive chip (`실제 자료`/`실제 그림` solid dot, `계산해서 그린 그림` outline, `개념 그림` dashed) + exact source text |
 | lower cards `#brCards` | 68 px below `#brSrc` | editorial cards (bottom ≤ y 1380; outer frame aligns to `x 1020`, **all text padded left of `x 950`**) |
+| disclaimer `#brDisc` | 1386–1412, x 60–960 | market briefings only (`"format": "market-brief"`): the investment disclaimer, centred `Pretendard 600 23 px` muted ink, on **every run, cover included**, above the outro sting; added by `brief_page` / `brief_cover`, never by hand |
 | captions | 1410–1550 | ink `#161618` `Pretendard 700 50 px` with newsprint `#F5F4F0` outline; keyword highlights in **the run's section colour** with a flat sweeping rule (no glow) |
 | — | 1560–1920 | empty |
 

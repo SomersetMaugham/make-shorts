@@ -82,9 +82,12 @@ often: which signals to keep, weigh more, add or drop.
   more, and bring it to the user with the numbers; the weights live in `brief_draft.py` `outlook()`.
 
 **A watch point, never a pick.** The briefing says what to *watch* ("오늘은 국내 전력기기 흐름을 지켜볼 만합니다"),
-never what to buy or sell, and never a price call. The last run shows
-"투자 권유가 아닌 정보 제공 목적입니다. 투자 판단의 책임은 본인에게 있습니다." in small type
-(Pretendard 600, 26 px, above the caption band), and the same sentence ends every description in `PUBLISH.md`.
+never what to buy or sell, and never a price call. **Every run, cover included, shows the disclaimer** at its
+bottom: "투자 권유가 아닌 정보 제공 목적입니다 · 투자 판단의 책임은 본인에게 있습니다" (`#brDisc`, y 1386–1412,
+Pretendard 600 23 px, just above the captions). `brief_page` / `brief_cover` add it themselves for
+`"format": "market-brief"` (the user, 2026-12-01: "매우 중요합니다"); build every run with them, never with a bare
+`page()`, or that run goes out without it. project.json `"disclaimer"` replaces the sentence; it cannot be switched
+off. The last run still ends on the disclaimer card, and the same sentence ends every description in `PUBLISH.md`.
 
 ## The watch list and the US → Korea map
 

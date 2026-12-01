@@ -13,6 +13,7 @@ Layout on the 1080x1920 canvas:
   #brVis       x 60-1020, y 332+   upper card (default h 548, visual_tall 656, cards_tall 416)
   #brSrc       16 px below #brVis  archive source chip (solid / outline / dashed) + exact source text
   #brCards     68 px below #brSrc  lower cards (bottom <= y 1380; outer frame to x 1020, text strictly <= x 950)
+  disclaimer   y 1386-1412 market briefings only: the investment disclaimer on every run (cover included), x 60-960
   captions     y 1410-1550 (compose.py: ink Pretendard on paper outline; keyword highlights follow the run's section)
   bottom safe  y 1560-1920 empty
 
@@ -27,6 +28,7 @@ Example:
 """
 import html, json, os, time
 from build_gfx_common import *
+import config as _conf
 
 # Editorial section colours: (dark [title / big text], main [rule / bar / chip], wash [soft tag tint])
 PALETTE = {
@@ -49,6 +51,10 @@ PALETTE_RGB = {
 PAPER, SHEET, INK, INK2, MUTED = '#F5F4F0', '#FCFBF8', '#161618', '#4A4A52', '#6E6E77'
 RULE, TRACK, DARK = '#DCDAD2', '#E4E2DA', '#14171D'
 SOURCE_KINDS = ('개념 그림', '실제 자료', '실제 그림', '계산해서 그린 그림')
+# The investment disclaimer (references/market-brief.md). A market briefing ("format": "market-brief") shows it at the
+# bottom of every run, cover included, not only on the last one (the user, 2026-12-01: "매우 중요합니다").
+# project.json "disclaimer" replaces the sentence; it cannot be turned off for a market briefing.
+DISCLAIMER = '투자 권유가 아닌 정보 제공 목적입니다 · 투자 판단의 책임은 본인에게 있습니다'
 LEAD = 0.3
 THUMB_SETTLE = 0.6     # s after a card lands until its entrance (0.38 s) and rules (0.48 s) are done (brief.js)
 THUMB_WINDOW = 1.5     # s: the default thumbnail window's length, ending just before the run (or its outro sting) ends
@@ -322,6 +328,8 @@ BR_CSS = f"""
 #root.stage #ground{{background:{PAPER}}}
 #root .beam,#root #vignette{{display:none}}
 #root{{color:{INK};font-family:Pretendard,sans-serif}}
+#brDisc{{position:absolute;left:60px;top:1386px;width:900px;height:26px;z-index:42;text-align:center;
+  font:600 23px/26px Pretendard;color:{MUTED};letter-spacing:-.01em;white-space:nowrap;pointer-events:none}}
 #brGrain{{position:absolute;inset:0;pointer-events:none;z-index:35;opacity:.22;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .24 0 0 0 0 .21 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E")}}
 #brProg{{position:absolute;left:60px;top:60px;width:960px;display:flex;align-items:center;gap:18px}}
@@ -495,6 +503,16 @@ def _default_thumb(r, cards=(), stings=(), cover=False):
     return [[round(start, 3), round(end, 3)]] if end - start >= 0.1 else []
 
 
+def _disclaimer_html():
+    """The disclaimer line for a market briefing's run; '' for every other short."""
+    if _conf.get('format') != 'market-brief':
+        return ''
+    text = _conf.get('disclaimer') or DISCLAIMER
+    if not isinstance(text, str) or not text.strip():
+        raise SystemExit('project.json "disclaimer": a market briefing must show a disclaimer on every run')
+    return f'<div id="brDisc">{html.escape(text.strip())}</div>'
+
+
 def _cfg(r, thumb):
     return dict(dur=r['dur'], mode='fv', cam0=dict(x=540, y=720, s=1.0), cards=[], moves=[], heroes=[],
                 thumb=[list(x) if isinstance(x, (list, tuple)) else x for x in thumb], brief=dict(), uiOk=True)
@@ -554,7 +572,7 @@ def brief_page(rid, r, sec, vis_html, source, cards=(), layout='default', vis_da
             f'<div id="brVis" class="{"dark" if vis_dark else ""}" style="height:{vis_h}px">{vis_html}</div>'
             f'<div id="brSrc" style="top:{src_y}px">{_source_chip_html(kind, mn, dk)}<span class="brstxt">{html.escape(src_text)}</span></div>'
             f'<div id="brCards" style="top:{cards_y}px;height:{cards_h}px">{cards_html}</div>'
-            f'<div id="brGrain"></div>{_sting_html(stings)}<script src="brief.js"></script>')
+            f'{_disclaimer_html()}<div id="brGrain"></div>{_sting_html(stings)}<script src="brief.js"></script>')
     cfg = _cfg(r, thumb or _default_thumb(r, cards, stings))
     cfg['brief'] = dict(stings=list(stings), color=sec['color'], layout=layout)
     _record_run_color(rid, sec['color'], mapped=mapped)
@@ -592,7 +610,7 @@ def brief_cover(rid, r, kicker, lines, fact, note='', vis_html='', vis_cap='', v
             f'{fig_html}'
             f'<div class="fact" style="border-left-color:{mn}"><div class="fk" style="color:{mn}">{html.escape(fact_label)}</div>'
             f'<div class="fv">{html.escape(fact)}</div>{note_html}</div>'
-            f'</div><div id="brGrain"></div>{_sting_html(stings)}<script src="brief.js"></script>')
+            f'</div>{_disclaimer_html()}<div id="brGrain"></div>{_sting_html(stings)}<script src="brief.js"></script>')
     cfg = _cfg(r, thumb or _default_thumb(r, stings=stings, cover=True))
     cfg['brief'] = dict(stings=list(stings), color=accent, cover=True)
     _record_run_color(rid, accent, mapped=mapped)
